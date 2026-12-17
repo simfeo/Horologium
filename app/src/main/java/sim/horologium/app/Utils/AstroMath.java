@@ -234,7 +234,7 @@ public class AstroMath {
 
     public static int getDayNum(int y, int m, int d) {
         int leap = isLeapYearInt(y);
-        return (m * 275 / 9) - ((2 - leap) * (m + 9) / 12) + d - 30;
+        return (m * 275 / 9) - ((2 - leap) * ((m + 9) / 12)) + d - 30;
     }
 
     //return int: 1 for leap year, and 0 for regular
@@ -339,7 +339,16 @@ public class AstroMath {
         if (x == 0) {
             x = 7;
         }
-        return (getDayNum(year, mon, day) - x + 10) / 7;
+        int week = (getDayNum(year, mon, day) - x + 10) / 7;
+
+        // ISO 8601: a week belongs to the year that contains its Thursday.
+        if (week < 1) {
+            return getWeekNumberFromDate(year - 1, 12, 31);
+        }
+        if (mon == 12 && day - x >= 28) {
+            return 1;
+        }
+        return week;
     }
 
     public static double normalize(double a) {
